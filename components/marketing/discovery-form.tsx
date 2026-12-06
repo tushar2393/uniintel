@@ -91,9 +91,9 @@ function buildMailto(values: FormState): string {
 }
 
 const inputClass =
-  "mt-2 w-full rounded-xl border border-line bg-panel px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-mist/70 focus:border-foreground/30 focus:ring-2 focus:ring-foreground/15";
+  "mt-2 min-h-11 w-full rounded-xl border border-line bg-panel px-3.5 py-2.5 text-base text-foreground lg:min-h-0 lg:text-sm outline-none transition-colors placeholder:text-mist/70 focus:border-foreground/30 focus:ring-2 focus:ring-foreground/15";
 
-const labelClass = "block text-sm font-medium text-foreground";
+const labelClass = "block text-base font-medium text-foreground sm:text-sm";
 
 export function DiscoveryForm({ className }: { className?: string }) {
   const formId = useId();
@@ -143,7 +143,7 @@ export function DiscoveryForm({ className }: { className?: string }) {
       noValidate
       onSubmit={handleSubmit}
       className={cn(
-        "space-y-5 rounded-[1.5rem] border border-line bg-panel p-5 shadow-none sm:p-6",
+        "space-y-5 rounded-[1.5rem] border border-line bg-panel p-4 shadow-none sm:p-6",
         className,
       )}
       aria-describedby={submitted ? `${formId}-success` : undefined}
@@ -309,7 +309,7 @@ export function DiscoveryForm({ className }: { className?: string }) {
           rows={3}
           value={values.note}
           onChange={(e) => update("note", e.target.value)}
-          className={cn(inputClass, "resize-y min-h-[5.5rem]")}
+          className={cn(inputClass, "resize-y min-h-[5.5rem] lg:min-h-[5.5rem]")}
           placeholder="Optional context on the queue you want to discuss"
         />
       </Field>
@@ -322,7 +322,7 @@ export function DiscoveryForm({ className }: { className?: string }) {
           <p
             id={`${formId}-success`}
             role="status"
-            className="text-sm text-mist"
+            className="text-base text-mist sm:text-sm"
           >
             Opening your email app with the details filled in…
           </p>
@@ -365,7 +365,7 @@ function Field({
         <p
           id={errorId}
           role="alert"
-          className="mt-2 text-sm text-accent-2"
+          className="mt-2 text-base text-accent-2 sm:text-sm"
         >
           {error}
         </p>
