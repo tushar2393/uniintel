@@ -207,7 +207,9 @@ const goalMetrics = [
 const fadeInUp = {
   initial: { opacity: 0, y: 18 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.25 },
+  // A fractional `amount` never triggers once a section is taller than
+  // viewport / amount (e.g. stacked cards on phones), leaving it at opacity 0.
+  viewport: { once: true, amount: "some", margin: "0px 0px -20% 0px" },
   transition: { duration: 0.55, ease: "easeOut" },
 } as const;
 
