@@ -32,6 +32,12 @@ html {
   background: #f7f6f3;
 }
 
+@media (max-width: 1023px) {
+  html {
+    scroll-padding-top: 5rem;
+  }
+}
+
 body {
   min-height: 100vh;
   background: transparent;

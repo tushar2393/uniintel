@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
@@ -11,6 +12,7 @@ import {
   FileStack,
   Inbox,
   Mail,
+  Menu,
   Network,
   PhoneCall,
   RefreshCw,
@@ -20,6 +22,7 @@ import {
   Stethoscope,
   TimerReset,
   UserCheck,
+  X,
 } from "lucide-react";
 
 import { DiscoveryForm } from "@/components/marketing/discovery-form";
@@ -211,6 +214,8 @@ const fadeInUp = {
 const primaryCta = "#discovery-form";
 
 export function LandingPage() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <main className="relative">
       <a
@@ -220,9 +225,14 @@ export function LandingPage() {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-50 border-b border-line bg-panel/80 backdrop-blur-xl">
+      <header
+        className="sticky top-0 z-50 border-b border-line bg-panel/80 backdrop-blur-xl"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setMenuOpen(false);
+        }}
+      >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex items-center justify-between gap-4 py-4">
+          <div className="flex items-center justify-between gap-3 py-3 sm:gap-4 sm:py-4">
             <Link
               href="#top"
               className="flex min-w-0 items-center gap-3 rounded-full border border-line bg-panel px-3 py-2 transition-colors hover:border-black/20 hover:bg-panel-strong"
@@ -234,7 +244,7 @@ export function LandingPage() {
                 <span className="block truncate text-sm font-semibold tracking-[0.18em] text-foreground">
                   Uniintel
                 </span>
-                <span className="block truncate text-xs text-mist">
+                <span className="hidden truncate text-xs text-mist min-[400px]:block">
                   Specialty clinic capacity
                 </span>
               </span>
@@ -255,26 +265,57 @@ export function LandingPage() {
               ))}
             </nav>
 
-            <Button asChild size="sm">
-              <a href={primaryCta}>Book a discovery call</a>
-            </Button>
-          </div>
-
-          <nav
-            aria-label="Section links"
-            className="flex gap-2 overflow-x-auto pb-4 lg:hidden"
-          >
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="rounded-full border border-line bg-panel px-3 py-2 text-sm text-mist transition-colors hover:border-black/20 hover:text-foreground"
+            <div className="flex items-center gap-2">
+              <Button
+                asChild
+                size="sm"
+                className="hidden h-11 sm:inline-flex lg:h-9"
               >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+                <a href={primaryCta}>Book a discovery call</a>
+              </Button>
+              <button
+                type="button"
+                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={menuOpen}
+                aria-controls="mobile-menu"
+                onClick={() => setMenuOpen((open) => !open)}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-panel text-foreground transition-colors hover:bg-panel-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/25 lg:hidden"
+              >
+                {menuOpen ? (
+                  <X className="h-5 w-5" />
+                ) : (
+                  <Menu className="h-5 w-5" />
+                )}
+              </button>
+            </div>
+          </div>
         </div>
+
+        {menuOpen ? (
+          <nav
+            id="mobile-menu"
+            aria-label="Section links"
+            className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-line bg-panel px-4 pb-5 pt-2 sm:px-6 lg:hidden"
+          >
+            <div className="mx-auto flex max-w-6xl flex-col">
+              {navItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex min-h-12 items-center border-b border-line text-base font-medium text-foreground"
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <Button asChild size="lg" className="mt-4 sm:hidden">
+                <a href={primaryCta} onClick={() => setMenuOpen(false)}>
+                  Book a discovery call
+                </a>
+              </Button>
+            </div>
+          </nav>
+        ) : null}
       </header>
 
       <div id="main-content" className="relative z-10">
@@ -282,7 +323,7 @@ export function LandingPage() {
           id="top"
           className="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 lg:pb-24 lg:pt-20"
         >
-          <div className="grid gap-14 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
+          <div className="grid gap-14 lg:grid-cols-[1.08fr_0.92fr] lg:max-xl:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center">
             <motion.div {...fadeInUp} className="space-y-8">
               <div className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-accent-2">
                 <Stethoscope className="h-3.5 w-3.5" />
@@ -290,7 +331,7 @@ export function LandingPage() {
               </div>
 
               <div className="space-y-6">
-                <h1 className="max-w-3xl text-balance text-5xl font-semibold tracking-[-0.06em] text-foreground sm:text-6xl lg:text-7xl">
+                <h1 className="max-w-3xl text-balance text-4xl font-semibold tracking-[-0.05em] text-foreground min-[400px]:text-5xl min-[400px]:tracking-[-0.06em] sm:text-6xl lg:text-7xl">
                   Cut prior-auth and referral busywork without replacing your
                   EHR.
                 </h1>
@@ -313,7 +354,7 @@ export function LandingPage() {
                 </Button>
               </div>
 
-              <ul className="grid gap-3 text-sm text-mist sm:grid-cols-3">
+              <ul className="grid gap-3 text-base text-mist sm:grid-cols-3 sm:text-sm">
                 <BulletPoint text="Works with your EHR & portals" />
                 <BulletPoint text="Human sign-off before clinical submit" />
                 <BulletPoint text="Built for practice admins & RCM" />
@@ -420,7 +461,7 @@ export function LandingPage() {
                     {group.items.map((item) => (
                       <li
                         key={item}
-                        className="flex items-center gap-2 text-sm text-mist"
+                        className="flex items-center gap-2 text-base text-mist sm:text-sm"
                       >
                         <CheckCircle2 className="h-4 w-4 shrink-0 text-foreground" />
                         {item}
@@ -474,7 +515,7 @@ export function LandingPage() {
                         {service.metrics.map((metric) => (
                           <span
                             key={metric}
-                            className="rounded-full border border-line bg-panel-strong px-3 py-1.5 text-sm text-foreground"
+                            className="rounded-full border border-line bg-panel-strong px-3 py-1.5 text-base text-foreground sm:text-sm"
                           >
                             {metric}
                           </span>
@@ -496,7 +537,7 @@ export function LandingPage() {
                           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-panel text-xs font-semibold text-foreground">
                             {index + 1}
                           </span>
-                          <span className="text-sm leading-7 text-mist">
+                          <span className="text-base leading-7 text-mist sm:text-sm">
                             {step}
                           </span>
                         </li>
@@ -532,7 +573,7 @@ export function LandingPage() {
                 <h3 className="mt-5 text-xl font-semibold text-foreground">
                   {step.title}
                 </h3>
-                <p className="mt-4 text-sm leading-7 text-mist">
+                <p className="mt-4 text-base leading-7 text-mist sm:text-sm">
                   {step.description}
                 </p>
               </div>
@@ -566,7 +607,7 @@ export function LandingPage() {
                 <h3 className="mt-3 text-xl font-semibold text-foreground">
                   {item.title}
                 </h3>
-                <p className="mt-4 flex-1 text-sm leading-7 text-mist">
+                <p className="mt-4 flex-1 text-base leading-7 text-mist sm:text-sm">
                   {item.description}
                 </p>
               </div>
@@ -600,7 +641,7 @@ export function LandingPage() {
                       <h3 className="text-xl font-semibold text-foreground">
                         {item.title}
                       </h3>
-                      <p className="text-sm leading-7 text-mist">
+                      <p className="text-base leading-7 text-mist sm:text-sm">
                         {item.description}
                       </p>
                     </div>
@@ -643,7 +684,7 @@ export function LandingPage() {
               ].map((area) => (
                 <div
                   key={area}
-                  className="rounded-full border border-line bg-panel-strong px-5 py-3 text-sm font-semibold tracking-[0.08em] text-foreground"
+                  className="rounded-full border border-line bg-panel-strong px-4 py-3 text-base font-semibold tracking-[0.04em] sm:px-5 sm:text-sm sm:tracking-[0.08em] text-foreground"
                 >
                   {area}
                 </div>
@@ -657,7 +698,7 @@ export function LandingPage() {
           {...fadeInUp}
           className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24"
         >
-          <div className="relative overflow-hidden rounded-[2rem] border border-line bg-panel p-8 shadow-none sm:p-10 lg:p-12">
+          <div className="relative overflow-hidden rounded-[2rem] border border-line bg-panel p-5 shadow-none sm:p-10 lg:p-12">
             <div className="relative grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-start">
               <div className="max-w-3xl space-y-5">
                 <p className="text-xs font-semibold uppercase tracking-[0.28em] text-accent-2">
@@ -667,7 +708,7 @@ export function LandingPage() {
                   Bring one prior-auth or referral queue. We&apos;ll map where
                   capacity is leaking.
                 </h2>
-                <p className="text-lg leading-8 text-mist">
+                <p className="text-base leading-8 text-mist sm:text-lg">
                   45-minute workflow discovery for specialty and multi-site
                   ambulatory clinics. If it&apos;s a fit, the next step is a
                   paid pilot / throughput audit, then a fixed-scope 4–6 week
@@ -678,7 +719,7 @@ export function LandingPage() {
                   <p className="text-sm font-semibold uppercase tracking-[0.2em] text-mist">
                     Typical starting point
                   </p>
-                  <ul className="mt-4 space-y-3 text-sm leading-7 text-mist">
+                  <ul className="mt-4 space-y-3 text-base leading-7 text-mist sm:text-sm">
                     <li className="flex gap-3">
                       <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-foreground" />
                       45-minute specialty-clinic workflow discovery
@@ -701,11 +742,11 @@ export function LandingPage() {
                   <p className="mt-3 text-lg font-semibold text-foreground">
                     Tushar Khandelwal
                   </p>
-                  <p className="mt-1 text-sm text-mist">Founder, Uniintel</p>
-                  <div className="mt-4 flex flex-col gap-2 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+                  <p className="mt-1 text-base text-mist sm:text-sm">Founder, Uniintel</p>
+                  <div className="mt-4 flex flex-col text-base sm:flex-row sm:text-sm sm:flex-wrap sm:items-center sm:gap-4">
                     <a
                       href="mailto:tushar@uniintel.org"
-                      className="inline-flex items-center gap-2 text-foreground transition-colors hover:text-mist"
+                      className="inline-flex min-h-11 items-center gap-2 text-foreground transition-colors hover:text-mist lg:min-h-0"
                     >
                       <Mail className="h-4 w-4" />
                       tushar@uniintel.org
@@ -714,7 +755,7 @@ export function LandingPage() {
                       href="https://www.linkedin.com/in/tushar-khandelwal/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-foreground transition-colors hover:text-mist"
+                      className="inline-flex min-h-11 items-center gap-2 text-foreground transition-colors hover:text-mist lg:min-h-0"
                     >
                       <ExternalLink className="h-4 w-4" />
                       LinkedIn
@@ -734,7 +775,7 @@ export function LandingPage() {
         </motion.section>
 
         <footer className="border-t border-line">
-          <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 text-sm text-mist sm:px-6 lg:flex-row lg:items-start lg:justify-between">
+          <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 text-base text-mist sm:text-sm sm:px-6 lg:flex-row lg:items-start lg:justify-between">
             <div>
               <p className="font-semibold uppercase tracking-[0.18em] text-foreground">
                 Uniintel
@@ -747,7 +788,7 @@ export function LandingPage() {
                 <p>Founder, Uniintel</p>
                 <a
                   href="mailto:tushar@uniintel.org"
-                  className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
+                  className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-foreground lg:min-h-0"
                 >
                   <Mail className="h-4 w-4" />
                   tushar@uniintel.org
@@ -756,7 +797,7 @@ export function LandingPage() {
                   href="https://www.linkedin.com/in/tushar-khandelwal/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1 inline-flex items-center gap-2 transition-colors hover:text-foreground"
+                  className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-foreground lg:mt-1 lg:min-h-0"
                 >
                   <ExternalLink className="h-4 w-4" />
                   LinkedIn
@@ -764,31 +805,34 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-5">
-              <Link href="#problem" className="transition-colors hover:text-foreground">
+            <div className="flex flex-wrap gap-x-5 lg:gap-y-5">
+              <Link
+                href="#problem"
+                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground lg:min-h-0"
+              >
                 Problem
               </Link>
               <Link
                 href="#what-we-do"
-                className="transition-colors hover:text-foreground"
+                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground lg:min-h-0"
               >
                 What we do
               </Link>
               <Link
                 href="#how-it-works"
-                className="transition-colors hover:text-foreground"
+                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground lg:min-h-0"
               >
                 How it works
               </Link>
               <Link
                 href="#offer"
-                className="transition-colors hover:text-foreground"
+                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground lg:min-h-0"
               >
                 Offer
               </Link>
               <a
                 href="mailto:tushar@uniintel.org"
-                className="transition-colors hover:text-foreground"
+                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground lg:min-h-0"
               >
                 tushar@uniintel.org
               </a>
@@ -796,7 +840,7 @@ export function LandingPage() {
                 href="https://www.linkedin.com/in/tushar-khandelwal/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-foreground"
+                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground lg:min-h-0"
               >
                 LinkedIn
               </a>
@@ -832,7 +876,7 @@ function IconCard({
         <Icon className="h-5 w-5" />
       </div>
       <h3 className="mt-5 text-xl font-semibold text-foreground">{title}</h3>
-      <p className="mt-4 text-sm leading-7 text-mist">{description}</p>
+      <p className="mt-4 text-base leading-7 text-mist sm:text-sm">{description}</p>
     </div>
   );
 }
@@ -852,7 +896,7 @@ function FeaturePanel({
         <Icon className="h-5 w-5" />
       </div>
       <h3 className="mt-5 text-lg font-semibold text-foreground">{title}</h3>
-      <p className="mt-3 text-sm leading-7 text-mist">{description}</p>
+      <p className="mt-3 text-base leading-7 text-mist sm:text-sm">{description}</p>
     </div>
   );
 }
@@ -870,7 +914,7 @@ function HeroVisual() {
             <p className="text-xs font-semibold uppercase tracking-[0.26em] text-accent-2">
               Prior-auth packet prep
             </p>
-            <p className="mt-2 text-sm text-mist">
+            <p className="mt-2 text-base text-mist sm:text-sm">
               Assemble · stage · human sign-off.
             </p>
           </div>
@@ -880,7 +924,7 @@ function HeroVisual() {
         </div>
 
         <div className="mt-5 grid gap-4">
-          <div className="grid gap-4 lg:grid-cols-[1fr_auto_1fr]">
+          <div className="grid gap-4 lg:grid-cols-[1fr_auto_1fr] lg:max-xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
             <SignalColumn
               title="Inputs"
               color="accent"
@@ -925,7 +969,7 @@ function HeroVisual() {
               tone="white"
             />
           </div>
-          <p className="text-center text-[11px] uppercase tracking-[0.18em] text-mist/80">
+          <p className="text-center uppercase tracking-[0.18em] text-mist/80 max-sm:text-xs sm:text-[11px]">
             Illustrative goal directions — not live results
           </p>
         </div>
@@ -951,9 +995,9 @@ function SignalColumn({
   return (
     <div className="rounded-[1.75rem] border border-line bg-panel-strong p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-foreground">{title}</p>
+        <p className="text-base font-semibold text-foreground sm:text-sm">{title}</p>
         <span
-          className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] ${badgeClass}`}
+          className={`rounded-full px-2.5 py-1 font-semibold uppercase tracking-[0.2em] max-sm:text-xs sm:text-[11px] ${badgeClass}`}
         >
           active
         </span>
@@ -966,7 +1010,7 @@ function SignalColumn({
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.5 }}
             transition={{ delay: index * 0.08, duration: 0.45 }}
-            className="rounded-2xl border border-line bg-panel px-3 py-3 text-sm text-foreground"
+            className="rounded-2xl border border-line bg-panel px-3 py-3 text-base text-foreground sm:text-sm"
           >
             {item}
           </motion.div>
