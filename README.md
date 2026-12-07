@@ -74,11 +74,20 @@ Everything Tushar needs to fill in lives in `lib/site-config.ts`. An empty strin
 2. Use **Get pre-filled link**, type any value into each question, and copy the link. Each `entry.NNNNNNNNNN=` in it is that question's field name.
 3. Paste those names into `FORM_ENTRIES` in `lib/site-config.ts`.
 4. Set `FORM_ENDPOINT` to the link's base URL with `/viewform` replaced by `/formResponse`.
+Calculator and checklist email capture post to the same endpoint using placeholder values for the required name, clinic and role fields, so keep those question options (`Other`, `Prior-auth packet prep`, `Referral chase`) in the form. After a successful submit the visitor is sent to `/thanks`.
 5. Submissions are sent with `fetch(..., { mode: "no-cors" })`, so the browser cannot read the response. A resolved request shows the thank-you state; a network failure shows an error with the email address.
 
 ### Events
 
-`form_submit` (with `workflow_interest` and `role`), `cta_click_book_call`, `calculator_complete` and `checklist_download` go to GA4 via `trackEvent` in `lib/analytics.ts`. A `lead_submitted` browser event (`window.addEventListener("lead_submitted", ...)`) also fires on every successful submit. Events from visitors who arrived from ChatGPT, Perplexity, Claude, Gemini or Copilot carry `ai_referral: true`.
+`form_submit` (with `workflow_interest` and `role`), `cta_click_book_call`, `calculator_complete`, `checklist_download` and `generate_lead` (fired on `/thanks`; mark it as a GA4 key event) go to GA4 via `trackEvent` in `lib/analytics.ts`. A `lead_submitted` browser event (`window.addEventListener("lead_submitted", ...)`) also fires on every successful submit. Events from visitors who arrived from ChatGPT, Perplexity, Claude, Gemini or Copilot carry `ai_referral: true`.
+
+### Drafts, articles and case studies
+
+Articles (`lib/articles.ts`) and case studies (`lib/case-studies.ts`) are only built once published: `draft: false` (and, for case studies, `approvedInWriting: true`). `SHOW_DRAFTS=1 npm run build` builds the drafts as noindex pages for review; they never appear in the sitemap or listings. The route files `page.article.tsx` and `page.case.tsx` are enabled through `pageExtensions` in `next.config.ts` only when something is built, because static export rejects a dynamic route with no pages.
+
+### Checklist PDF
+
+`public/prior-auth-packet-checklist.pdf` is printed from `scripts/prior-auth-packet-checklist.html`. The items come from `packetChecklistItems` in `lib/tools.ts`; edit both and reprint if they change.
 
 ### Owner tasks outside the repo
 

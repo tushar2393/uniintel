@@ -1,8 +1,11 @@
+import Link from "next/link";
+
 import { ContentSection, Prose } from "@/components/site/content-blocks";
 import { CtaBlock } from "@/components/site/cta-block";
 import { FaqList } from "@/components/site/faq-list";
 import { PageHero } from "@/components/site/page-hero";
 import { PageShell, sectionClass } from "@/components/site/page-shell";
+import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
 import { offerSteps } from "@/lib/content";
@@ -77,6 +80,27 @@ export default function Page() {
             "The sprint then wires one queue into your existing tools with human checkpoints, with clear acceptance criteria and staff touching only exceptions.",
           ]}
         />
+      </ContentSection>
+
+      <ContentSection
+        eyebrow="Try it first"
+        title="Send us one stuck packet or referral and we'll map where it broke"
+      >
+        <Prose
+          paragraphs={[
+            "Describe one prior-auth packet or referral that got stuck: the service or referral type, the payer or referring office, and where it stalled. We will reply with where we think it broke and what we would check first.",
+            "Send a description only. Please do not send patient names, dates of birth, member IDs, or any other patient information (PHI), by the form or by email.",
+          ]}
+        />
+        <div className="mt-6">
+          <Button asChild size="lg">
+            <Link
+              href={`/contact?note=${encodeURIComponent("Stuck packet or referral (description only, no patient information): ")}#discovery-form`}
+            >
+              Describe a stuck packet or referral
+            </Link>
+          </Button>
+        </div>
       </ContentSection>
 
       <section className={sectionClass}>

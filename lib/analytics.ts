@@ -81,6 +81,7 @@ declare global {
 export function trackEvent(
   name:
     | "form_submit"
+    | "generate_lead"
     | "cta_click_book_call"
     | "calculator_complete"
     | "checklist_download",

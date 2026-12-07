@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { CHECKLIST_PDF } from "@/lib/tools";
 
 export function CtaBlock({
   title = "Bring one prior-auth or referral queue. We'll map where capacity is leaking.",
@@ -23,7 +24,7 @@ export function CtaBlock({
           A free 45-minute workflow discovery for specialty and multi-site
           ambulatory clinics. Please don&apos;t include patient information.
         </p>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Button asChild size="lg">
             <Link href="/contact">
               Book a discovery call
@@ -35,6 +36,12 @@ export function CtaBlock({
               <Link href={secondary.href}>{secondary.label}</Link>
             </Button>
           ) : null}
+          <Button asChild size="lg" variant="secondary">
+            <a href={CHECKLIST_PDF} download>
+              <Download className="h-4 w-4" />
+              Get the prior auth packet checklist
+            </a>
+          </Button>
         </div>
       </div>
     </section>

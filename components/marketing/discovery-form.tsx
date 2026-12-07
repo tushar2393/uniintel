@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import {
   useId,
   useMemo,
@@ -99,6 +100,11 @@ const emptyAttribution: Attribution = {
 
 const subscribeToNothing = () => () => {};
 
+function readNotePrefill(): string {
+  const note = new URLSearchParams(window.location.search).get("note") ?? "";
+  return note.slice(0, 1000);
+}
+
 const ATTRIBUTION_KEYS = [
   "source_page",
   "utm_source",
@@ -163,7 +169,18 @@ const labelClass = "block text-base font-medium text-foreground sm:text-sm";
 
 export function DiscoveryForm({ className }: { className?: string }) {
   const formId = useId();
-  const [values, setValues] = useState<FormState>(emptyForm);
+  const router = useRouter();
+  const [formValues, setValues] = useState<FormState>(emptyForm);
+  const [noteEdited, setNoteEdited] = useState(false);
+  const notePrefill = useSyncExternalStore(
+    subscribeToNothing,
+    readNotePrefill,
+    () => "",
+  );
+  const values = useMemo<FormState>(
+    () => (noteEdited ? formValues : { ...formValues, note: notePrefill }),
+    [formValues, noteEdited, notePrefill],
+  );
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
@@ -191,6 +208,7 @@ export function DiscoveryForm({ className }: { className?: string }) {
   }
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
+    if (key === "note") setNoteEdited(true);
     setValues((prev) => ({ ...prev, [key]: value }));
     if (errors[key]) {
       setErrors((prev) => {
@@ -226,6 +244,7 @@ export function DiscoveryForm({ className }: { className?: string }) {
         });
         setSent(true);
         trackLead("endpoint", values);
+        router.push("/thanks");
       } catch {
         setSendError(true);
       } finally {
@@ -518,7 +537,7 @@ function Field({
   );
 }
 
-function BookingButton({
+export function BookingButton({
   variant = "default",
 }: {
   variant?: "default" | "secondary";
