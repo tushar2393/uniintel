@@ -81,6 +81,10 @@ Calculator and checklist email capture post to the same endpoint using placehold
 
 `form_submit` (with `workflow_interest` and `role`), `cta_click_book_call`, `calculator_complete`, `checklist_download` and `generate_lead` (fired on `/thanks`; mark it as a GA4 key event) go to GA4 via `trackEvent` in `lib/analytics.ts`. A `lead_submitted` browser event (`window.addEventListener("lead_submitted", ...)`) also fires on every successful submit. Events from visitors who arrived from ChatGPT, Perplexity, Claude, Gemini or Copilot carry `ai_referral: true`.
 
+### Drafts, articles and case studies
+
+Articles (`lib/articles.ts`) and case studies (`lib/case-studies.ts`) are only built once published: `draft: false` (and, for case studies, `approvedInWriting: true`). `SHOW_DRAFTS=1 npm run build` builds the drafts as noindex pages for review; they never appear in the sitemap or listings. The route files `page.article.tsx` and `page.case.tsx` are enabled through `pageExtensions` in `next.config.ts` only when something is built, because static export rejects a dynamic route with no pages.
+
 ### Checklist PDF
 
 `public/prior-auth-packet-checklist.pdf` is printed from `scripts/prior-auth-packet-checklist.html`. The items come from `packetChecklistItems` in `lib/tools.ts`; edit both and reprint if they change.

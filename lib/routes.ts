@@ -1,4 +1,5 @@
 import { publishedArticles } from "@/lib/articles";
+import { publishedCaseStudies } from "@/lib/case-studies";
 import { services } from "@/lib/services";
 import { specialties } from "@/lib/specialties";
 import { tools } from "@/lib/tools";
@@ -18,7 +19,14 @@ export function indexablePaths(): string[] {
     ...specialties.map((s) => `/specialties/${s.slug}`),
     ...(publishedArticles.length > 0 ? ["/resources"] : []),
     ...publishedArticles.map((a) => `/resources/${a.slug}`),
+    ...(publishedCaseStudies.length > 0
+      ? [
+          "/case-studies",
+          ...publishedCaseStudies.map((c) => `/case-studies/${c.slug}`),
+        ]
+      : []),
     "/contact",
+    "/how-we-handle-data",
     "/privacy",
   ];
 }

@@ -52,3 +52,7 @@ export const BING_SITE_VERIFICATION: string = "";
 // TODO(Tushar): GA4 measurement ID (looks like G-XXXXXXXXXX). Empty means
 // Google Analytics is not loaded and tracked events are no-ops.
 export const GA4_MEASUREMENT_ID: string = "";
+
+// TODO(Tushar): path of the founder photo in /public (for example
+// "/tushar.jpg"). Empty means the About page shows an initials placeholder.
+export const FOUNDER_PHOTO: string = "";
