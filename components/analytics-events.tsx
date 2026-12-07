@@ -17,6 +17,9 @@ export function AnalyticsEvents() {
       const isBookCall =
         href === "#discovery-form" ||
         (BOOKING_URL !== "" && href === BOOKING_URL);
+      if (link.hasAttribute("download") && href.endsWith(".pdf")) {
+        trackEvent("checklist_download", { file: href });
+      }
       if (isBookCall) {
         trackEvent("cta_click_book_call", {
           link_text: link.textContent?.trim() ?? "",

@@ -78,7 +78,7 @@ for (const file of pages) {
       .replace(/<style[\s\S]*?<\/style>/g, " ")
       .replace(/<[^>]+>/g, " "),
   );
-  if (words(bodyText) < 150)
+  if (!noindex && words(bodyText) < 150)
     fail(path, `only ${words(bodyText)} words of body text in raw HTML`);
 
   const blocks = [
@@ -107,7 +107,7 @@ for (const file of pages) {
       fail(path, `invalid JSON-LD: ${e.message}`);
     }
   }
-  if (path !== "/" && !types.includes("BreadcrumbList"))
+  if (!noindex && path !== "/" && !types.includes("BreadcrumbList"))
     fail(path, "missing BreadcrumbList");
 
   const summary = html.match(
@@ -117,6 +117,28 @@ for (const file of pages) {
     const n = words(decode(summary));
     if (n < 40 || n > 60)
       fail(path, `answer-first summary is ${n} words (want 40-60)`);
+  }
+
+  if (path.startsWith("/resources/")) {
+    const answers = [
+      ...html.matchAll(/<p data-answer="true" class="[^"]*">(.*?)<\/p>/g),
+    ];
+    const h2s = (html.match(/<h2[ >]/g) ?? []).length;
+    if (answers.length === 0)
+      fail(path, "article has no answer-first paragraphs");
+    for (const [, a] of answers) {
+      const n = words(decode(a));
+      if (n < 40 || n > 60)
+        fail(path, `article answer is ${n} words (want 40-60)`);
+    }
+    if (!/Last updated/.test(html)) fail(path, "missing visible Last updated");
+    if (!/<time dateTime="/.test(html)) fail(path, "missing <time>");
+    if (!/<a[^>]*href="\/about"[^>]*>Tushar Khandelwal<\/a>/.test(html))
+      fail(path, "byline does not link to /about");
+    if (!/<table/.test(html) && !/<ol/.test(html) && !/<ul/.test(html))
+      fail(path, "no table, list, or steps");
+    if (!types.includes("Article")) fail(path, "missing Article JSON-LD");
+    if (h2s < answers.length) fail(path, "fewer H2s than answers");
   }
 
   if (/\$\s?\d|\bprice\b|pricing/i.test(bodyText))
