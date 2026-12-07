@@ -163,7 +163,11 @@ if (/Content-Signal:/i.test(robots))
     "robots.txt",
     "app copy must not set Content-Signal (Cloudflare owns it)",
   );
-if (/^User-agent:\s*(?!\*\s*$)/im.test(robots))
+if (
+  [...robots.matchAll(/^User-agent:\s*(.*)$/gim)].some(
+    ([, agent]) => agent.trim() !== "*",
+  )
+)
   fail(
     "robots.txt",
     "app copy must not add per-bot rules (Cloudflare owns them)",
