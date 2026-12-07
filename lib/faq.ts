@@ -53,3 +53,13 @@ export const faqs: readonly { question: string; answer: string }[] = [
       "Tushar Khandelwal is the founder of Uniintel and a product manager. He built AI agents for the healthcare back office at Assured, worked on Innovaccer's data platform, and built care products at Thirty Madison in New York, after earlier work at MathWorks in Boston. He has helped scale products from 0 to 1 and from 1 to 10.",
   },
 ];
+
+const pilotQuestions = new Set([
+  "What is the prior-auth & referral throughput audit?",
+  "How does the audit work?",
+  "What do I get at the end of the audit?",
+  "How long does it take?",
+  "How is HIPAA and patient information handled?",
+]);
+
+export const pilotFaqs = faqs.filter((f) => pilotQuestions.has(f.question));

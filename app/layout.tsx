@@ -109,6 +109,7 @@ const structuredData = {
       "@id": `${SITE_URL}/#founder`,
       name: "Tushar Khandelwal",
       jobTitle: "Founder",
+      url: `${SITE_URL}/about`,
       worksFor: { "@id": `${SITE_URL}/#organization` },
       sameAs: [LINKEDIN_URL],
     },

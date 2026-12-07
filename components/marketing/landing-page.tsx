@@ -1,19 +1,16 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { MotionConfig, motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowRight,
   CheckCircle2,
-  ChevronDown,
   ClipboardCheck,
   ExternalLink,
   FileStack,
   Inbox,
   Mail,
-  Menu,
   Network,
   PhoneCall,
   RefreshCw,
@@ -23,23 +20,16 @@ import {
   Stethoscope,
   TimerReset,
   UserCheck,
-  X,
 } from "lucide-react";
 
-import { JsonLd } from "@/components/seo/json-ld";
 import { DiscoveryForm } from "@/components/marketing/discovery-form";
 import { SectionHeading } from "@/components/marketing/section-heading";
+import { FaqList } from "@/components/site/faq-list";
+import { SiteFooter } from "@/components/site/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
 import { Button } from "@/components/ui/button";
 import { faqs } from "@/lib/faq";
-import { LINKEDIN_URL, SITE_URL } from "@/lib/site-config";
-
-const navItems = [
-  { label: "Problem", href: "#problem" },
-  { label: "What we do", href: "#what-we-do" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Offer", href: "#offer" },
-  { label: "Contact", href: "#contact" },
-] as const;
+import { LINKEDIN_URL } from "@/lib/site-config";
 
 const problemCards = [
   {
@@ -220,122 +210,17 @@ const fadeInUp = {
 
 const primaryCta = "#discovery-form";
 
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "@id": `${SITE_URL}/#faq`,
-  mainEntity: faqs.map((item) => ({
-    "@type": "Question",
-    name: item.question,
-    acceptedAnswer: { "@type": "Answer", text: item.answer },
-  })),
-};
+const serviceHrefs = [
+  "/prior-authorization",
+  "/referral-management",
+  "/inbox-triage",
+] as const;
 
 export function LandingPage() {
-  const [menuOpen, setMenuOpen] = useState(false);
-
   return (
     <MotionConfig reducedMotion="user">
     <main className="relative">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
-      >
-        Skip to content
-      </a>
-
-      <header
-        className="sticky top-0 z-50 border-b border-line bg-panel/80 backdrop-blur-xl"
-        onKeyDown={(event) => {
-          if (event.key === "Escape") setMenuOpen(false);
-        }}
-      >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex items-center justify-between gap-3 py-3 sm:gap-4 sm:py-4">
-            <Link
-              href="#top"
-              className="flex min-w-0 items-center gap-3 rounded-full border border-line bg-panel px-3 py-2 transition-colors hover:border-black/20 hover:bg-panel-strong"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-foreground text-sm font-black tracking-tight text-white">
-                U
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold tracking-[0.18em] text-foreground">
-                  Uniintel
-                </span>
-                <span className="hidden truncate text-xs text-mist min-[400px]:block">
-                  Specialty clinic capacity
-                </span>
-              </span>
-            </Link>
-
-            <nav
-              aria-label="Primary"
-              className="hidden items-center gap-1 rounded-full border border-line bg-panel p-1 lg:flex"
-            >
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="rounded-full px-4 py-2 text-sm text-mist transition-colors hover:bg-black/[0.04] hover:text-foreground"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="flex items-center gap-2">
-              <Button
-                asChild
-                size="sm"
-                className="hidden h-11 sm:inline-flex lg:h-9"
-              >
-                <a href={primaryCta}>Book a discovery call</a>
-              </Button>
-              <button
-                type="button"
-                aria-label={menuOpen ? "Close menu" : "Open menu"}
-                aria-expanded={menuOpen}
-                aria-controls="mobile-menu"
-                onClick={() => setMenuOpen((open) => !open)}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-panel text-foreground transition-colors hover:bg-panel-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/25 lg:hidden"
-              >
-                {menuOpen ? (
-                  <X className="h-5 w-5" />
-                ) : (
-                  <Menu className="h-5 w-5" />
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {menuOpen ? (
-          <nav
-            id="mobile-menu"
-            aria-label="Section links"
-            className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-line bg-panel px-4 pb-5 pt-2 sm:px-6 lg:hidden"
-          >
-            <div className="mx-auto flex max-w-6xl flex-col">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="flex min-h-12 items-center border-b border-line text-base font-medium text-foreground"
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <Button asChild size="lg" className="mt-4 sm:hidden">
-                <a href={primaryCta} onClick={() => setMenuOpen(false)}>
-                  Book a discovery call
-                </a>
-              </Button>
-            </div>
-          </nav>
-        ) : null}
-      </header>
+      <SiteHeader />
 
       <div id="main-content" className="relative z-10">
         <section
@@ -505,7 +390,7 @@ export function LandingPage() {
           />
 
           <div className="mt-10 grid gap-6">
-            {services.map((service) => (
+            {services.map((service, index) => (
               <div
                 key={service.title}
                 className="overflow-hidden rounded-[2rem] border border-line bg-panel shadow-none"
@@ -541,6 +426,13 @@ export function LandingPage() {
                         ))}
                       </div>
                     </div>
+                    <Link
+                      href={serviceHrefs[index]}
+                      className="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-foreground underline underline-offset-4 sm:text-sm lg:min-h-0"
+                    >
+                      Learn more about {service.title.toLowerCase()}
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
                   </div>
 
                   <div className="space-y-3 p-6 sm:p-8">
@@ -717,30 +609,13 @@ export function LandingPage() {
           {...fadeInUp}
           className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24"
         >
-          <JsonLd data={faqJsonLd} />
           <SectionHeading
             eyebrow="FAQ"
             title="Questions from specialty clinic owners and practice managers."
             description="Straight answers on prior-auth and referral busywork, how the audit works, and what it takes to get started."
           />
 
-          <div className="mt-10 max-w-3xl space-y-3">
-            {faqs.map((item, index) => (
-              <details
-                key={item.question}
-                open={index === 0}
-                className="group rounded-[1.5rem] border border-line bg-panel"
-              >
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-[1.5rem] px-5 py-4 text-base font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/25 [&::-webkit-details-marker]:hidden">
-                  {item.question}
-                  <ChevronDown className="h-5 w-5 shrink-0 text-mist transition-transform group-open:rotate-180" />
-                </summary>
-                <p className="px-5 pb-5 text-base leading-7 text-mist sm:text-sm">
-                  {item.answer}
-                </p>
-              </details>
-            ))}
-          </div>
+          <FaqList faqs={faqs} path="/" />
         </motion.section>
 
         <motion.section
@@ -831,85 +706,7 @@ export function LandingPage() {
           </div>
         </motion.section>
 
-        <footer className="border-t border-line">
-          <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 text-base text-mist sm:text-sm sm:px-6 lg:flex-row lg:items-start lg:justify-between">
-            <div>
-              <p className="font-semibold uppercase tracking-[0.18em] text-foreground">
-                Uniintel
-              </p>
-              <p className="mt-2">
-                Specialty clinic capacity — prior-auth, referrals, inbox.
-              </p>
-              <div className="mt-5 space-y-1">
-                <p className="font-semibold text-foreground">Tushar Khandelwal</p>
-                <p>Founder, Uniintel</p>
-                <a
-                  href="mailto:tushar@uniintel.org"
-                  className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-foreground lg:min-h-0"
-                >
-                  <Mail className="h-4 w-4" />
-                  tushar@uniintel.org
-                </a>
-                <a
-                  href={LINKEDIN_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-foreground lg:mt-1 lg:min-h-0"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                  LinkedIn
-                </a>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-x-5 lg:gap-y-5">
-              <Link
-                href="#problem"
-                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground lg:min-h-0"
-              >
-                Problem
-              </Link>
-              <Link
-                href="#what-we-do"
-                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground lg:min-h-0"
-              >
-                What we do
-              </Link>
-              <Link
-                href="#how-it-works"
-                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground lg:min-h-0"
-              >
-                How it works
-              </Link>
-              <Link
-                href="#offer"
-                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground lg:min-h-0"
-              >
-                Offer
-              </Link>
-              <Link
-                href="/privacy"
-                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground lg:min-h-0"
-              >
-                Privacy
-              </Link>
-              <a
-                href="mailto:tushar@uniintel.org"
-                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground lg:min-h-0"
-              >
-                tushar@uniintel.org
-              </a>
-              <a
-                href={LINKEDIN_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground lg:min-h-0"
-              >
-                LinkedIn
-              </a>
-            </div>
-          </div>
-        </footer>
+        <SiteFooter />
       </div>
     </main>
     </MotionConfig>
