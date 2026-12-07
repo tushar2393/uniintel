@@ -87,10 +87,15 @@ Everything Tushar needs to fill in lives in `lib/site-config.ts`. An empty strin
 - Google Search Console and Bing Webmaster Tools: verify the site (constants above) and submit `https://uniintel.org/sitemap.xml`.
 - GA4: create a custom channel group "AI referrals" matching sources `chatgpt.com`, `chat.openai.com`, `perplexity.ai`, `claude.ai`, `gemini.google.com`, `copilot.microsoft.com`.
 
+## Content and checks
+
+Service pages live in `lib/services.ts` and specialty pages in `lib/specialties.ts`; each renders through a shared template (answer-first summary, problem, flow, what stays the same, metrics, FAQ with `FAQPage` schema, CTA). After `npm run build`, run `npm run verify:seo` to check titles (<= 60), descriptions (<= 155), one canonical and one h1 per page, JSON-LD validity, FAQ answer length (<= 80 words), summary length (40-60 words), no price mentions, and that the sitemap matches the indexable pages.
+
 ## Project structure
 
 - `app/` — App Router entrypoints and global styles
 - `components/marketing/` — landing page sections
+- `components/site/` — shared header, footer, breadcrumbs, FAQ list and page templates (service and specialty pages)
 - `components/ui/` — shared UI primitives
 - `lib/` — site settings (`site-config.ts`), FAQ content, analytics helpers
 
