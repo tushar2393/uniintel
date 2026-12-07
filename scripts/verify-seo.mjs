@@ -158,8 +158,16 @@ if (!/<lastmod>/.test(sitemap)) fail("sitemap", "no <lastmod>");
 const robots = readFileSync(join(OUT, "robots.txt"), "utf8");
 if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`))
   fail("robots.txt", "no Sitemap line");
-if (!robots.includes("Content-Signal:"))
-  fail("robots.txt", "Content-Signal line missing");
+if (/Content-Signal:/i.test(robots))
+  fail(
+    "robots.txt",
+    "app copy must not set Content-Signal (Cloudflare owns it)",
+  );
+if (/^User-agent:\s*(?!\*\s*$)/im.test(robots))
+  fail(
+    "robots.txt",
+    "app copy must not add per-bot rules (Cloudflare owns them)",
+  );
 
 if (problems.length) {
   console.error(`\n${problems.length} problem(s):\n- ${problems.join("\n- ")}`);

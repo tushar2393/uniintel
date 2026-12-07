@@ -92,7 +92,7 @@ Articles (`lib/articles.ts`) and case studies (`lib/case-studies.ts`) are only b
 ### Owner tasks outside the repo
 
 - Cloudflare: redirect `http://` to `https://` (Always Use HTTPS) and 301 `www.uniintel.org` to the apex (Redirect Rule).
-- Cloudflare: robots.txt is now served from `public/robots.txt` (a copy of the managed file plus a `Sitemap:` line). Turn off **Managed robots.txt** in the Cloudflare dashboard so the two are not combined.
+- Cloudflare: crawler policy (Content-Signal, AI and training bots) is owned by Cloudflare's managed robots.txt (Bot Preference Sync), which prepends its own block. Leave it on and change the Training setting there. The app's `app/robots.ts` only emits `User-agent: *`, `Allow: /` and the `Sitemap:` line, so do not add Content-Signal or per-bot rules to it.
 - Google Search Console and Bing Webmaster Tools: verify the site (constants above) and submit `https://uniintel.org/sitemap.xml`.
 - GA4: create a custom channel group "AI referrals" matching sources `chatgpt.com`, `chat.openai.com`, `perplexity.ai`, `claude.ai`, `gemini.google.com`, `copilot.microsoft.com`.
 
