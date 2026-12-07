@@ -78,7 +78,7 @@ for (const file of pages) {
       .replace(/<style[\s\S]*?<\/style>/g, " ")
       .replace(/<[^>]+>/g, " "),
   );
-  if (words(bodyText) < 150)
+  if (!noindex && words(bodyText) < 150)
     fail(path, `only ${words(bodyText)} words of body text in raw HTML`);
 
   const blocks = [
@@ -107,7 +107,7 @@ for (const file of pages) {
       fail(path, `invalid JSON-LD: ${e.message}`);
     }
   }
-  if (path !== "/" && !types.includes("BreadcrumbList"))
+  if (!noindex && path !== "/" && !types.includes("BreadcrumbList"))
     fail(path, "missing BreadcrumbList");
 
   const summary = html.match(

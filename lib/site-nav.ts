@@ -30,6 +30,16 @@ export const footerGroups = [
     title: "Learn",
     links: [
       { label: "Resources", href: "/resources" },
+      { label: "Free tools", href: "/tools" },
+      {
+        label: "Cost calculator",
+        href: "/tools/prior-auth-cost-calculator",
+      },
+      {
+        label: "Leakage calculator",
+        href: "/tools/referral-leakage-calculator",
+      },
+      { label: "Packet checklist", href: "/tools/prior-auth-packet-checklist" },
       { label: "About", href: "/about" },
     ],
   },
