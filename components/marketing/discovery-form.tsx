@@ -1,8 +1,27 @@
 "use client";
 
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useId,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+
+import {
+  captureAttribution,
+  trackEvent,
+  type Attribution,
+} from "@/lib/analytics";
 
 import { Button } from "@/components/ui/button";
+import {
+  BOOKING_URL,
+  CONTACT_EMAIL,
+  FORM_ENDPOINT,
+  FORM_ENTRIES,
+} from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 const ROLE_OPTIONS = [
@@ -20,12 +39,7 @@ const WORKFLOW_OPTIONS = [
   "Not sure yet",
 ] as const;
 
-const SITE_OPTIONS = [
-  "1",
-  "2–3",
-  "4–10",
-  "11+",
-] as const;
+const SITE_OPTIONS = ["1", "2–3", "4–10", "11+"] as const;
 
 type FormState = {
   fullName: string;
@@ -73,7 +87,29 @@ function validate(values: FormState): FieldErrors {
   return errors;
 }
 
-function buildMailto(values: FormState): string {
+const emptyAttribution: Attribution = {
+  source_page: "",
+  utm_source: "",
+  utm_medium: "",
+  utm_campaign: "",
+  utm_term: "",
+  utm_content: "",
+  referrer: "",
+};
+
+const subscribeToNothing = () => () => {};
+
+const ATTRIBUTION_KEYS = [
+  "source_page",
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "referrer",
+] as const;
+
+function buildMailto(values: FormState, attribution: Attribution): string {
   const subject = `Discovery call — ${values.clinic.trim()}`;
   const lines = [
     "Discovery call request",
@@ -87,7 +123,37 @@ function buildMailto(values: FormState): string {
     `Brief note: ${values.note.trim() || "—"}`,
   ];
 
-  return `mailto:tushar@uniintel.org?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
+  const sourceLines = ATTRIBUTION_KEYS.filter((key) => attribution[key]).map(
+    (key) => `${key}: ${attribution[key]}`,
+  );
+  if (sourceLines.length > 0) lines.push("", ...sourceLines);
+
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
+}
+
+function buildPayload(
+  values: FormState,
+  attribution: Attribution,
+): URLSearchParams {
+  const payload = new URLSearchParams();
+  (Object.keys(values) as (keyof FormState)[]).forEach((key) => {
+    payload.append(FORM_ENTRIES[key] || key, values[key].trim());
+  });
+  ATTRIBUTION_KEYS.forEach((key) => {
+    payload.append(FORM_ENTRIES[key] || key, attribution[key]);
+  });
+  return payload;
+}
+
+function trackLead(method: "endpoint" | "mailto", values: FormState) {
+  window.dispatchEvent(
+    new CustomEvent("lead_submitted", { detail: { method } }),
+  );
+  trackEvent("form_submit", {
+    method,
+    workflow_interest: values.workflowInterest,
+    role: values.role,
+  });
 }
 
 const inputClass =
@@ -100,6 +166,21 @@ export function DiscoveryForm({ className }: { className?: string }) {
   const [values, setValues] = useState<FormState>(emptyForm);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [sendError, setSendError] = useState(false);
+  const attributionJson = useSyncExternalStore(
+    subscribeToNothing,
+    () => JSON.stringify(captureAttribution()),
+    () => "",
+  );
+  const attribution = useMemo<Attribution>(
+    () => ({
+      ...emptyAttribution,
+      ...(attributionJson ? JSON.parse(attributionJson) : {}),
+    }),
+    [attributionJson],
+  );
 
   function fieldId(name: keyof FormState) {
     return `${formId}-${name}`;
@@ -120,7 +201,7 @@ export function DiscoveryForm({ className }: { className?: string }) {
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors = validate(values);
     setErrors(nextErrors);
@@ -133,8 +214,51 @@ export function DiscoveryForm({ className }: { className?: string }) {
       return;
     }
 
-    window.location.href = buildMailto(values);
+    if (FORM_ENDPOINT) {
+      setSending(true);
+      setSendError(false);
+      try {
+        // no-cors: the response is opaque, so a resolved fetch counts as sent.
+        await fetch(FORM_ENDPOINT, {
+          method: "POST",
+          mode: "no-cors",
+          body: buildPayload(values, attribution),
+        });
+        setSent(true);
+        trackLead("endpoint", values);
+      } catch {
+        setSendError(true);
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
+
+    window.location.href = buildMailto(values, attribution);
     setSubmitted(true);
+    trackLead("mailto", values);
+  }
+
+  if (sent) {
+    return (
+      <div
+        id="discovery-form"
+        role="status"
+        className={cn(
+          "space-y-4 rounded-[1.5rem] border border-line bg-panel p-4 shadow-none sm:p-6",
+          className,
+        )}
+      >
+        <h3 className="text-xl font-semibold text-foreground">
+          Thanks, we&apos;ve got your request.
+        </h3>
+        <p className="text-base leading-7 text-mist sm:text-sm">
+          Tushar will reply to {values.workEmail.trim()} shortly. Please
+          don&apos;t send any patient information.
+        </p>
+        {BOOKING_URL ? <BookingButton /> : null}
+      </div>
+    );
   }
 
   return (
@@ -148,6 +272,9 @@ export function DiscoveryForm({ className }: { className?: string }) {
       )}
       aria-describedby={submitted ? `${formId}-success` : undefined}
     >
+      {ATTRIBUTION_KEYS.map((key) => (
+        <input key={key} type="hidden" name={key} value={attribution[key]} />
+      ))}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
           id={fieldId("fullName")}
@@ -166,9 +293,7 @@ export function DiscoveryForm({ className }: { className?: string }) {
             onChange={(e) => update("fullName", e.target.value)}
             className={inputClass}
             aria-invalid={Boolean(errors.fullName)}
-            aria-describedby={
-              errors.fullName ? errorId("fullName") : undefined
-            }
+            aria-describedby={errors.fullName ? errorId("fullName") : undefined}
           />
         </Field>
 
@@ -283,9 +408,7 @@ export function DiscoveryForm({ className }: { className?: string }) {
           className={cn(inputClass, "appearance-none")}
           aria-invalid={Boolean(errors.workflowInterest)}
           aria-describedby={
-            errors.workflowInterest
-              ? errorId("workflowInterest")
-              : undefined
+            errors.workflowInterest ? errorId("workflowInterest") : undefined
           }
         >
           <option value="">Select workflow</option>
@@ -309,15 +432,27 @@ export function DiscoveryForm({ className }: { className?: string }) {
           rows={3}
           value={values.note}
           onChange={(e) => update("note", e.target.value)}
-          className={cn(inputClass, "resize-y min-h-[5.5rem] lg:min-h-[5.5rem]")}
+          className={cn(
+            inputClass,
+            "resize-y min-h-[5.5rem] lg:min-h-[5.5rem]",
+          )}
           placeholder="Optional context on the queue you want to discuss"
         />
+        <p className="mt-2 text-base text-mist sm:text-sm">
+          Please don&apos;t include patient information (PHI).
+        </p>
       </Field>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Button type="submit" size="lg" className="w-full sm:w-auto">
-          Book a discovery call
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full sm:w-auto"
+          disabled={sending}
+        >
+          {sending ? "Sending…" : "Book a discovery call"}
         </Button>
+        {BOOKING_URL ? <BookingButton variant="secondary" /> : null}
         {submitted ? (
           <p
             id={`${formId}-success`}
@@ -325,6 +460,15 @@ export function DiscoveryForm({ className }: { className?: string }) {
             className="text-base text-mist sm:text-sm"
           >
             Opening your email app with the details filled in…
+          </p>
+        ) : null}
+        {sendError ? (
+          <p role="alert" className="text-base text-accent-2 sm:text-sm">
+            Something went wrong sending that. Please try again or email{" "}
+            <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
+            </a>
+            .
           </p>
         ) : null}
       </div>
@@ -371,5 +515,19 @@ function Field({
         </p>
       ) : null}
     </div>
+  );
+}
+
+function BookingButton({
+  variant = "default",
+}: {
+  variant?: "default" | "secondary";
+}) {
+  return (
+    <Button asChild size="lg" variant={variant} className="w-full sm:w-auto">
+      <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer">
+        Book a call
+      </a>
+    </Button>
   );
 }

@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { MotionConfig, motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
   ClipboardCheck,
   ExternalLink,
   FileStack,
@@ -25,9 +26,12 @@ import {
   X,
 } from "lucide-react";
 
+import { JsonLd } from "@/components/seo/json-ld";
 import { DiscoveryForm } from "@/components/marketing/discovery-form";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { Button } from "@/components/ui/button";
+import { faqs } from "@/lib/faq";
+import { LINKEDIN_URL, SITE_URL } from "@/lib/site-config";
 
 const navItems = [
   { label: "Problem", href: "#problem" },
@@ -205,6 +209,7 @@ const goalMetrics = [
 ] as const;
 
 const fadeInUp = {
+  "data-reveal": "",
   initial: { opacity: 0, y: 18 },
   whileInView: { opacity: 1, y: 0 },
   // A fractional `amount` never triggers once a section is taller than
@@ -215,10 +220,22 @@ const fadeInUp = {
 
 const primaryCta = "#discovery-form";
 
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": `${SITE_URL}/#faq`,
+  mainEntity: faqs.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: { "@type": "Answer", text: item.answer },
+  })),
+};
+
 export function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
+    <MotionConfig reducedMotion="user">
     <main className="relative">
       <a
         href="#main-content"
@@ -326,7 +343,7 @@ export function LandingPage() {
           className="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 lg:pb-24 lg:pt-20"
         >
           <div className="grid gap-14 lg:grid-cols-[1.08fr_0.92fr] lg:max-xl:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center">
-            <motion.div {...fadeInUp} className="space-y-8">
+            <motion.div initial={false} className="space-y-8">
               <div className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-accent-2">
                 <Stethoscope className="h-3.5 w-3.5" />
                 For specialty &amp; multi-site ambulatory clinics
@@ -696,6 +713,37 @@ export function LandingPage() {
         </motion.section>
 
         <motion.section
+          id="faq"
+          {...fadeInUp}
+          className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24"
+        >
+          <JsonLd data={faqJsonLd} />
+          <SectionHeading
+            eyebrow="FAQ"
+            title="Questions from specialty clinic owners and practice managers."
+            description="Straight answers on prior-auth and referral busywork, how the audit works, and what it takes to get started."
+          />
+
+          <div className="mt-10 max-w-3xl space-y-3">
+            {faqs.map((item, index) => (
+              <details
+                key={item.question}
+                open={index === 0}
+                className="group rounded-[1.5rem] border border-line bg-panel"
+              >
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-[1.5rem] px-5 py-4 text-base font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/25 [&::-webkit-details-marker]:hidden">
+                  {item.question}
+                  <ChevronDown className="h-5 w-5 shrink-0 text-mist transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="px-5 pb-5 text-base leading-7 text-mist sm:text-sm">
+                  {item.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </motion.section>
+
+        <motion.section
           id="contact"
           {...fadeInUp}
           className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24"
@@ -745,6 +793,13 @@ export function LandingPage() {
                     Tushar Khandelwal
                   </p>
                   <p className="mt-1 text-base text-mist sm:text-sm">Founder, Uniintel</p>
+                  <p className="mt-3 text-base leading-7 text-mist sm:text-sm">
+                    Tushar is a product manager who built AI agents for the
+                    healthcare back office at Assured and worked on
+                    Innovaccer&apos;s data platform. He built care products at
+                    Thirty Madison in New York, and earlier worked at MathWorks
+                    in Boston, helping scale products from 0 to 1 and 1 to 10.
+                  </p>
                   <div className="mt-4 flex flex-col text-base sm:flex-row sm:text-sm sm:flex-wrap sm:items-center sm:gap-4">
                     <a
                       href="mailto:tushar@uniintel.org"
@@ -754,7 +809,7 @@ export function LandingPage() {
                       tushar@uniintel.org
                     </a>
                     <a
-                      href="https://www.linkedin.com/in/tushar-khandelwal/"
+                      href={LINKEDIN_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-11 items-center gap-2 text-foreground transition-colors hover:text-mist lg:min-h-0"
@@ -796,7 +851,7 @@ export function LandingPage() {
                   tushar@uniintel.org
                 </a>
                 <a
-                  href="https://www.linkedin.com/in/tushar-khandelwal/"
+                  href={LINKEDIN_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-foreground lg:mt-1 lg:min-h-0"
@@ -832,6 +887,12 @@ export function LandingPage() {
               >
                 Offer
               </Link>
+              <Link
+                href="/privacy"
+                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground lg:min-h-0"
+              >
+                Privacy
+              </Link>
               <a
                 href="mailto:tushar@uniintel.org"
                 className="inline-flex min-h-11 items-center transition-colors hover:text-foreground lg:min-h-0"
@@ -839,7 +900,7 @@ export function LandingPage() {
                 tushar@uniintel.org
               </a>
               <a
-                href="https://www.linkedin.com/in/tushar-khandelwal/"
+                href={LINKEDIN_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center transition-colors hover:text-foreground lg:min-h-0"
@@ -851,6 +912,7 @@ export function LandingPage() {
         </footer>
       </div>
     </main>
+    </MotionConfig>
   );
 }
 
@@ -905,11 +967,7 @@ function FeaturePanel({
 
 function HeroVisual() {
   return (
-    <motion.div
-      {...fadeInUp}
-      transition={{ duration: 0.7, ease: "easeOut", delay: 0.08 }}
-      className="relative"
-    >
+    <div className="relative">
       <div className="relative overflow-hidden rounded-[2.5rem] border border-line bg-panel p-5 shadow-none sm:p-6">
         <div className="grid grid-cols-[1fr_auto] items-center gap-3 border-b border-line pb-4">
           <div>
@@ -976,7 +1034,7 @@ function HeroVisual() {
           </p>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -1005,17 +1063,13 @@ function SignalColumn({
         </span>
       </div>
       <div className="mt-4 space-y-3">
-        {items.map((item, index) => (
-          <motion.div
+        {items.map((item) => (
+          <div
             key={item}
-            initial={{ opacity: 0, x: color === "accent" ? -16 : 16 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.5 }}
-            transition={{ delay: index * 0.08, duration: 0.45 }}
             className="rounded-2xl border border-line bg-panel px-3 py-3 text-base text-foreground sm:text-sm"
           >
             {item}
-          </motion.div>
+          </div>
         ))}
       </div>
     </div>

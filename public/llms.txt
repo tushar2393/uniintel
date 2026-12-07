@@ -1,0 +1,25 @@
+# Uniintel
+
+> Uniintel helps US specialty and multi-site ambulatory clinics cut prior-auth packet prep, referral chase, and inbox triage inside the EHR, payer portals, fax, and email they already run, with human checkpoints before clinical submission.
+
+## Who
+Uniintel is founded by Tushar Khandelwal, a product manager who built AI agents for the healthcare back office at Assured, worked on Innovaccer's data platform, and built care products at Thirty Madison in New York (earlier MathWorks, Boston).
+
+## What
+- Prior-auth packet prep and status chase (primary)
+- Referral chase: missing-info follow-up, patient outreach, scheduling, closing the loop with the referring office
+- Inbox triage (after a prior-auth or referral win)
+- Offer path: a free 45-minute workflow discovery, then a paid prior-auth & referral throughput audit (pilot) that baselines hours and failure points for one queue, then a fixed-scope 4-6 week sprint on that queue
+
+## For whom
+Practice admins, office managers, and RCM/ops leads at US specialty and multi-site ambulatory clinics. Not for telehealth brands or hospital enterprise platforms. No credentialing or payer enrollment.
+
+## Contact
+- Email: tushar@uniintel.org
+- LinkedIn: https://www.linkedin.com/in/tushar-khandelwal/
+- Please do not send patient information.
+
+## Key pages
+- Home (offer, how it works, FAQ, contact form): https://uniintel.org/ - what Uniintel does and how to book a discovery call
+- FAQ: https://uniintel.org/#faq - answers on prior-auth and referral busywork, the audit, timeline, EHR and patient information
+- Privacy notice: https://uniintel.org/privacy - what the contact form collects and who sees it
