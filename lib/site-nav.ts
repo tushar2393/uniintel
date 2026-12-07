@@ -47,6 +47,7 @@ export const footerGroups = [
     title: "Company",
     links: [
       { label: "Contact", href: "/contact" },
+      { label: "How we handle data", href: "/how-we-handle-data" },
       { label: "Privacy", href: "/privacy" },
     ],
   },

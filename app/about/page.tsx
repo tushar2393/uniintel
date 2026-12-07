@@ -11,7 +11,12 @@ import { CtaBlock } from "@/components/site/cta-block";
 import { PageHero } from "@/components/site/page-hero";
 import { PageShell, sectionClass } from "@/components/site/page-shell";
 import { pageMetadata } from "@/lib/seo";
-import { CONTACT_EMAIL, LINKEDIN_URL, SITE_URL } from "@/lib/site-config";
+import {
+  CONTACT_EMAIL,
+  FOUNDER_PHOTO,
+  LINKEDIN_URL,
+  SITE_URL,
+} from "@/lib/site-config";
 
 export const metadata = pageMetadata({
   title: "About Uniintel and Founder Tushar Khandelwal",
@@ -39,6 +44,23 @@ export default function Page() {
 
       <section className={sectionClass}>
         <div className="max-w-3xl rounded-[1.75rem] border border-line bg-panel p-6 sm:p-8">
+          {FOUNDER_PHOTO ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={FOUNDER_PHOTO}
+              alt="Tushar Khandelwal"
+              width={96}
+              height={96}
+              className="mb-5 h-24 w-24 rounded-full border border-line object-cover"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="mb-5 flex h-24 w-24 items-center justify-center rounded-full border border-line bg-panel-strong text-2xl font-semibold text-mist"
+            >
+              TK
+            </div>
+          )}
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-mist">
             Founder
           </p>
@@ -118,6 +140,7 @@ export default function Page() {
           links={[
             { label: "How it works", href: "/how-it-works" },
             { label: "How a pilot works", href: "/pilot" },
+            { label: "How we handle data", href: "/how-we-handle-data" },
           ]}
         />
       </ContentSection>
